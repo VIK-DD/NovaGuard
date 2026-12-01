@@ -218,5 +218,53 @@ class ConfiguredRepositoryGateTests(unittest.TestCase):
         )
 
 
+    def test_watcher_diagnostics_hide_the_operators_setup_from_other_servers(self):
+        # Manage Server in *some* guild is not the bot owner. Another server's
+        # admin must not learn the watched (possibly private) repositories,
+        # the operator's default channels, the token state or the primary repo.
+        import asyncio
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from cogs import developer
+
+        secret_repo = "owner/very-private-repo"
+        sent = []
+
+        async def fake_respond(_interaction, embed, **_kwargs):
+            sent.append(embed)
+
+        def run(is_owner):
+            sent.clear()
+            cog = developer.Developer.__new__(developer.Developer)
+            cog.bot = SimpleNamespace()
+            cog.watch_github_activity = SimpleNamespace(is_running=lambda: True)
+            interaction = SimpleNamespace(guild_id=111, user=SimpleNamespace(id=42))
+            config = mock.patch.multiple(
+                developer.github_config,
+                watch_repos=[secret_repo],
+                event_channel_id=999000999000999000,
+                update_channel_id=888000888000888000,
+                token="ghp_example",
+            )
+            with config, \
+                    mock.patch.object(developer, "get_guild_settings", return_value={}), \
+                    mock.patch.object(developer, "respond", fake_respond), \
+                    mock.patch.object(developer, "choose_primary_repo", return_value=secret_repo), \
+                    mock.patch.object(developer, "user_can_bypass_maintenance",
+                                      mock.AsyncMock(return_value=is_owner)):
+                asyncio.run(developer.Developer.ghwatch.callback(cog, interaction))
+            embed = sent[-1]
+            return " ".join([embed.description or ""] + [f"{f.name} {f.value}" for f in embed.fields])
+
+        stranger = run(is_owner=False)
+        for leaked in (secret_repo, "999000999000999000", "888000888000888000", "GitHub token", "Primary repo"):
+            self.assertNotIn(leaked, stranger)
+
+        owner = run(is_owner=True)
+        self.assertIn(secret_repo, owner)
+        self.assertIn("GitHub token", owner)
+
+
 if __name__ == "__main__":
     unittest.main()

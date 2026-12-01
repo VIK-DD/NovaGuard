@@ -10,6 +10,7 @@ from discord.ext import commands, tasks
 
 from core.loop_guard import keep_running
 from core.config import GITHUB_STATE_FILE, github_config
+from core.maintenance import user_can_bypass_maintenance
 from core.github_api import github_api, valid_login
 from core.github_commits import (
     branches_needing_a_read,
@@ -600,16 +601,25 @@ class Developer(commands.Cog):
         )
 
     @app_commands.command(name="ghwatch", description="GitHub watcher diagnostics")
-    # Answers with the host's own configuration - which repositories are
-    # watched (private names included), which channels the owner routes
-    # events to, the poll interval, whether a token is set. That is the
-    # operator's setup, not this guild's, so it takes Manage Server and is
-    # answered privately rather than posted for everyone to read.
+    # The watcher's configuration belongs to the operator: which repositories
+    # are watched (private names included), the default channels in the
+    # operator's own server, the poll interval, whether a token is set.
+    # Manage Server only proves someone runs *a* server the bot is in - on a
+    # public bot, anyone's - so that part is shown to the bot owner alone.
+    # Everyone else with Manage Server sees what concerns their own server.
     @app_commands.default_permissions(manage_guild=True)
     @app_commands.checks.has_permissions(manage_guild=True)
     @app_commands.guild_only()
     async def ghwatch(self, interaction: discord.Interaction):
         settings = get_guild_settings(interaction.guild_id)
+        if not await user_can_bypass_maintenance(self.bot, interaction.user):
+            embed = guild_watch_embed(
+                settings.get("github_event_channel"),
+                settings.get("update_channel"),
+                self.watch_github_activity.is_running(),
+            )
+            await respond(interaction, embed, ephemeral=True)
+            return
         watch_channel_id = settings.get("github_event_channel") or github_config.event_channel_id
         update_channel_id = settings.get("update_channel") or github_config.update_channel_id
         watch_channel = f"<#{watch_channel_id}>" if watch_channel_id else "`Not set`"
@@ -639,6 +649,30 @@ class Developer(commands.Cog):
         )
         brand_footer(embed, "Watcher diagnostics")
         await respond(interaction, embed, ephemeral=True)
+
+
+def guild_watch_embed(event_channel_id, update_channel_id, running):
+    """/ghwatch for a server admin who is not the bot owner: this server's
+    routing and whether the watcher runs - nothing from the operator's setup."""
+    embed = make_embed(
+        "📡 GitHub Watcher Status",
+        "GitHub automation settings for this server.",
+        color=Palette.TEAL,
+    )
+    events = f"<#{event_channel_id}>" if event_channel_id else "`Not set`"
+    updates = f"<#{update_channel_id}>" if update_channel_id else "`Not set`"
+    embed.add_field(
+        name="Channels",
+        value=f"Events: {events}\nCode updates: {updates}",
+        inline=False,
+    )
+    embed.add_field(
+        name="Runtime",
+        value=f"Watcher loop: `{'Running' if running else 'Stopped'}`",
+        inline=False,
+    )
+    brand_footer(embed, "Watcher diagnostics")
+    return embed
 
 
 async def setup(bot):
