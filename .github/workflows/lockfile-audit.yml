@@ -157,9 +157,12 @@ jobs:
       # pull request therefore arrives verified rather than unchecked.
       #
       # That gap used to be cosmetic. Since main requires the five ci.yml
-      # checks to pass, it is a hard block: the pull request this job opens
-      # starts with no checks at all and cannot be merged until a human
-      # reopens it. The body written further down says so and says how.
+      # checks to pass, it is a hard block, and GitHub has shown it two ways:
+      # until November the pull request this job opened carried no checks at
+      # all, and since December the run is created but held as "action
+      # required" until a maintainer approves it. Either way it cannot merge
+      # until a human acts. The body written further down says which button to
+      # look for, and what to do if the other behaviour is the one in force.
       - name: Verify the Python lock
         if: steps.locks.outputs.changed == 'true'
         run: |
@@ -197,6 +200,7 @@ jobs:
         if: steps.locks.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          NPM_NEEDS_DECISION: ${{ steps.npm.outputs.needs_decision }}
         run: |
           branch=chore/lockfile-audit-refresh
           git config user.name "github-actions[bot]"
@@ -235,11 +239,26 @@ jobs:
             git show --stat --format= HEAD
             echo '```'
             echo
-            echo "Verified before this branch was pushed: \`pip install --require-hashes\`, the import smoke test, pytest, \`tests/test_webserver.py\`, \`pip-audit\` over the lock and the lock/requirements.txt consistency check; plus \`npm ci\`, \`npm audit --audit-level=moderate\`, vitest, \`npm run build:launch\` and \`npm run security:audit:build\`."
+            # needs_decision means npm audit was still failing after the
+            # non-forced fix. Saying "verified: npm audit" here anyway is how
+            # #122 presented itself as the fix for an advisory it left in
+            # place - a ws pinned exactly by miniflare - so the claim is now
+            # made only when it is true, and the opposite is said loudly.
+            if [ -n "$NPM_NEEDS_DECISION" ]; then
+              echo "> [!WARNING]"
+              echo "> **This refresh does not clear the npm advisories.** \`npm audit fix\` could not resolve them without \`--force\`, which installs a breaking - often older - version of a direct dependency. Merging this pull request leaves \`npm audit\` failing on \`main\`. The workflow run's job summary lists what remains; the usual fix is a scoped \`overrides\` entry in \`website-3/package.json\`, as #123 did for \`ws\`."
+              echo
+              echo "Verified before this branch was pushed: \`pip install --require-hashes\`, the import smoke test, pytest, \`tests/test_webserver.py\`, \`pip-audit\` over the lock and the lock/requirements.txt consistency check; plus \`npm ci\`, vitest, \`npm run build:launch\` and \`npm run security:audit:build\`. **Not** \`npm audit\` - see above."
+            else
+              echo "Verified before this branch was pushed: \`pip install --require-hashes\`, the import smoke test, pytest, \`tests/test_webserver.py\`, \`pip-audit\` over the lock and the lock/requirements.txt consistency check; plus \`npm ci\`, \`npm audit --audit-level=moderate\`, vitest, \`npm run build:launch\` and \`npm run security:audit:build\`."
+            fi
             echo
-            echo "**This pull request cannot be merged as it stands.** \`main\` requires \`locked-install\`, \`python-smoke (3.11)\`, \`python-smoke (3.12)\`, \`secret-scan\` and \`website\` to pass, and a pull request opened with GITHUB_TOKEN does not start CI on itself - so none of them will ever report here on their own."
+            echo "**This pull request cannot be merged until its checks run.** \`main\` requires \`locked-install\`, \`python-smoke (3.11)\`, \`python-smoke (3.12)\`, \`secret-scan\` and \`website\` to pass, and a pull request opened with GITHUB_TOKEN does not get CI the normal way - so none of them will report here on their own."
             echo
-            echo "Close this pull request and reopen it. That is the whole fix: reopening is a \`pull_request\` event from a human account, so the five checks run and the merge button unblocks. Pushing a commit works too, but only from your own machine - anything this workflow pushes carries GITHUB_TOKEN again and still starts nothing."
+            echo "- If this page shows **Approve workflows to run**, look over the lock diff and click it. The five checks run and the merge button unblocks. CI runs with read-only contents and no secrets, so approving starts nothing that can write to the repository."
+            echo "- If there is no such button and no checks are listed at all, close this pull request and reopen it instead: reopening is a \`pull_request\` event from a human account."
+            echo
+            echo "Pushing a commit from your own machine also works. Anything this workflow pushes carries GITHUB_TOKEN again and starts nothing."
           } > /tmp/pr-body.md
           gh pr create --base main --head "$branch" \
             --title "deps: refresh the locks past the current advisories" \
