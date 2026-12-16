@@ -8,13 +8,13 @@
 
 export const INLINE_SCRIPT_HASHES = [
   "sha256-0sxvQxDRjMb7eB222IpJeYAAONlOtkPqLWI5sDsYzvE=",
-  "sha256-2W2d+cmIwKn40LAVRFyMXfX9RzGANXbT9gFabH8UbUI=",
   "sha256-8KpYZpeIfE8Z83xVfTZfp1b1RkwjNjigtx9crYAubeg=",
-  "sha256-NE1E1Gce2k0RmCMnX5lNE0tY78T6+plKcDzZl/6HHQ4=",
   "sha256-NsWGk8R1KUnYxi9H+caYuBLRDf1rsh3+wTfC637Of2E=",
-  "sha256-O3xqdiHmmUTIHy3q/4Gh2rn/fqz+riEiDpgpQmarzfA=",
+  "sha256-TQSUe61w6l0hyfHbhQllBjxe0IMe24VyAkF95qx6x30=",
   "sha256-XzSsAYpQvnal6ASUww76WaLc8zNnzovr8TQqrCGQFZ0=",
   "sha256-Y8t0ntteBwH+PqGKUyjWW3CAk+BNJKSoQc0xZ68FjhM=",
+  "sha256-emCL3zuZ3JMS4/HbCCsaLWruMVWV4OUtDbE6EG7ipBM=",
+  "sha256-euWw7jfbDyimYYEDtPWofnBa65SyD9z9MRVC1RQOTRY=",
   "sha256-gHNzIl4YYj61DDLA0Ow55u4SQhUA9jPqvls9xzfs8RQ=",
   "sha256-k84nUsyBr8m7Rx5191SOtiyLT+hPEHZq/jSUGwCYgpQ=",
   "sha256-oZiDBYCnKxZ4d8LuC+XQlapjZJs3UGzz00Q1D/kyBX0=",
