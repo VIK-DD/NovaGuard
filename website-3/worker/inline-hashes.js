@@ -25,15 +25,15 @@ export const INLINE_SCRIPT_HASHES = [
 ];
 
 export const INLINE_STYLE_HASHES = [
+  "sha256-/Kqmi5EFgSPaPFnGzEThdZdwghggJJIvpYiMUw+ysv8=",
   "sha256-7lSt/drPj72MzHNeJ7jSQppooq8QZa61KAUs1NtdeYw=",
-  "sha256-JawmqvBTkrXKuxNp9oqIhYmHFjXcpvJogBw5KtD2VdA=",
   "sha256-KTzcsNbAZG6ErAabuOaIZMTpAlNF2rIY7vx3a0Ozo3c=",
   "sha256-O6mNey0vjdD882rQTOyDP+xHXS0ggXWI2AS5KQ92XHE=",
   "sha256-TUs6CS5Lm8eT+jyGpMzIor/ToBHrMbrTMKM6McBqLfs=",
   "sha256-UcZPHgThR5Sep2Gyb0EbPNDZkQP5Bbo/XpbH0rGT6a4=",
   "sha256-aevZHH1xHklVsQlnJryOnk+Z9AobuvHPth50KpTPmFw=",
+  "sha256-dd48Cq2JYeMeNUf4eDmz5JdbY8dHUBiQn8V266sXOUg=",
   "sha256-sZQNfUbT764Y/kpZvjL309G7MPft/AhQliRTk4oSmgI=",
-  "sha256-sjxZKnx60ad3pZ0A9sx/A5WuQwhSm6PDnJNDnvRotIg=",
   "sha256-vl+RpbSP6ludkJB2CsbL4FP7MmVQRcKgiBKUxZtv4JM=",
   "sha256-vlUJjk8gp4cWBhyo//8gMSRnE2Wgqu98IprvdnOKmZE=",
   "sha256-vv9IoKo7BSLbWcUHr3tNmfNVmm5L/9Cfn2H6LMk7/ow="
