@@ -25,7 +25,7 @@
     "@fontsource-variable/outfit": "^5.3.1",
     "@fontsource/dm-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
     "astro": "^7.5.2",
     "react": "^19.3.1",
